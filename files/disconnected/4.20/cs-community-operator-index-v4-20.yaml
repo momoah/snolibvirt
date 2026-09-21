@@ -8,6 +8,6 @@ metadata:
   name: cs-community-operator-index-v4-20
   namespace: openshift-marketplace
 spec:
-  image: quay.local.momolab.io:443/mirror/redhat/community-operator-index:v4.20
+  image: quay.local.labmesh.org:443/mirror/redhat/community-operator-index:v4.20
   sourceType: grpc
 status: {}

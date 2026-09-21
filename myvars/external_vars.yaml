@@ -2,7 +2,7 @@
 
 delete_workdir: true
 mypool: "default"
-domain: "local.momolab.io"
+domain: "local.labmesh.org"
 dns: "192.168.1.150"
 bridged_network_name: "bridged-network" # Bridge setup using https://major.io/p/creating-a-bridge-for-virtual-machines-using-systemd-networkd/
 gateway: "192.168.1.1"
@@ -27,7 +27,7 @@ kubeadmin_pass: "{{ lookup('file', '~/.kubeadminpass') }}"
 disconnected: true
 ipsec_enabled: false
 # To get the registry certs:
-# openssl s_client -connect registry.local.momolab.io:8443 -showcerts | awk '/BEGIN/,/END/{print $0}' | sudo tee ~/quay-certs.pem
+# openssl s_client -connect registry.local.labmesh.org:8443 -showcerts | awk '/BEGIN/,/END/{print $0}' | sudo tee ~/quay-certs.pem
 # sudo cp ~/quay-certs.pem /etc/pki/ca-trust/source/anchors/
 # sudo update-ca-trust
 additional_trust_bundles: "{{ lookup('file','~/quay-certs.pem') }}"
@@ -72,9 +72,9 @@ snoclusters:
     ram: 131072 #131072 #204800
     disk: 128
     disk2: 128
-    ssl_key: "{{ lookup('file','~/apps.sno1.local.momolab.io/key.pem') }}" 
-    ssl_cert: "{{ lookup('file','~/apps.sno1.local.momolab.io/cert.pem') }}" 
-    ssl_chain: "{{ lookup('file','~/apps.sno1.local.momolab.io/fullchain.pem') }}" 
+    ssl_key: "{{ lookup('file','~/apps.sno1.local.labmesh.org/key.pem') }}" 
+    ssl_cert: "{{ lookup('file','~/apps.sno1.local.labmesh.org/cert.pem') }}" 
+    ssl_chain: "{{ lookup('file','~/apps.sno1.local.labmesh.org/fullchain.pem') }}" 
     # Find out how we identified the numbers below via files/amd_gpu_passthrough_fedora_epyc.md
     #gpu_passthrough:
     #  - "0000:23:00.0"   # RX 6600 VGA
@@ -103,9 +103,9 @@ snoclusters:
     ram: 98304 #65536 #131072
     disk: 128
     disk2: 128
-    ssl_key: "{{ lookup('file','~/apps.sno2.local.momolab.io/key.pem') }}"
-    ssl_cert: "{{ lookup('file','~/apps.sno2.local.momolab.io/cert.pem') }}"
-    ssl_chain: "{{ lookup('file','~/apps.sno2.local.momolab.io/fullchain.pem') }}"
+    ssl_key: "{{ lookup('file','~/apps.sno2.local.labmesh.org/key.pem') }}"
+    ssl_cert: "{{ lookup('file','~/apps.sno2.local.labmesh.org/cert.pem') }}"
+    ssl_chain: "{{ lookup('file','~/apps.sno2.local.labmesh.org/fullchain.pem') }}"
     # no gpu_passthrough key = no passthrough
     internal_registry: true
     registry_size: 20Gi
@@ -136,8 +136,8 @@ snoclusters:
     registry_size: 20Gi
     registry_sc: lvms-vg1
     registry_route: true
-    ssl_key: "{{ lookup('file','~/apps.sno3.local.momolab.io/key.pem') }}"
-    ssl_cert: "{{ lookup('file','~/apps.sno3.local.momolab.io/cert.pem') }}"
-    ssl_chain: "{{ lookup('file','~/apps.sno3.local.momolab.io/fullchain.pem') }}"
+    ssl_key: "{{ lookup('file','~/apps.sno3.local.labmesh.org/key.pem') }}"
+    ssl_cert: "{{ lookup('file','~/apps.sno3.local.labmesh.org/cert.pem') }}"
+    ssl_chain: "{{ lookup('file','~/apps.sno3.local.labmesh.org/fullchain.pem') }}"
 
 

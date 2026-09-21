@@ -8,7 +8,7 @@ spec:
   serviceAccountName: pipeline
   params:
     - name: REPO_URL
-      value: https://gitlab.local.momolab.io/momo/mypipeline.git
+      value: https://gitlab.local.labmesh.org/momo/mypipeline.git
     - name: REVISION
       value: main
     - name: IMAGE_URL

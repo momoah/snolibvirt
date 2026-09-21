@@ -27,7 +27,7 @@ spec:
           region: noobaa
           s3ForcePathStyle: "true"
           # from oc get route -n openshift-storage s3
-          s3Url: https://s3-openshift-storage.apps.sno1.local.momolab.io  
+          s3Url: https://s3-openshift-storage.apps.sno1.local.labmesh.org  
           insecureSkipTLSVerify: "true"
         credential:
           name: cloud-credentials

@@ -5,8 +5,8 @@ metadata:
 spec:
   containers:
     - name: test-no-sig
-      #image: quay.local.momolab.io:443/mirror/ubi9/ubi:latest
-      image: quay.local.momolab.io:443/mirror/ubi9/ubi:no-sig
+      #image: quay.local.labmesh.org:443/mirror/ubi9/ubi:latest
+      image: quay.local.labmesh.org:443/mirror/ubi9/ubi:no-sig
       securityContext:
         allowPrivilegeEscalation: false
         runAsNonRoot: true

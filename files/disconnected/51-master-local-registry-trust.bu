@@ -19,7 +19,7 @@ storage:
             ],
             "transports": {
                 "docker": {
-                    "registry.local.momolab.io:8443/mirror/redhat": [
+                    "registry.local.labmesh.org:8443/mirror/redhat": [
                         {
                             "type": "signedBy",
                             "keyType": "GPGKeys",
@@ -27,12 +27,12 @@ storage:
                             "signedIdentity": 
                             {
                                   "type": "remapIdentity",
-                                  "prefix": "registry.local.momolab.io:8443/mirror/redhat",
+                                  "prefix": "registry.local.labmesh.org:8443/mirror/redhat",
                                   "signedPrefix": "registry.redhat.io/redhat"
                             }
                         }
                     ],
-                    "registry.local.momolab.io:8443/mirror/openshift-release-dev": [
+                    "registry.local.labmesh.org:8443/mirror/openshift-release-dev": [
                         {
                             "type": "signedBy",
                             "keyType": "GPGKeys",
@@ -40,7 +40,7 @@ storage:
                             "signedIdentity": 
                             {
                                   "type": "remapIdentity",
-                                  "prefix": "registry.local.momolab.io:8443/mirror/openshift-release-dev",
+                                  "prefix": "registry.local.labmesh.org:8443/mirror/openshift-release-dev",
                                   "signedPrefix": "quay.io/openshift-release-dev"
                             }
                         }
@@ -61,14 +61,14 @@ storage:
 #    contents:
 #      inline: |
 #        default-docker:
-#          lookaside: http://registry.local.momolab.io
-  - path: /etc/containers/registries.d/registry.local.momolab.io_8443.yaml
+#          lookaside: http://registry.local.labmesh.org
+  - path: /etc/containers/registries.d/registry.local.labmesh.org_8443.yaml
     mode: 0644
     overwrite: true
     contents:
       inline: |
         docker:
-             registry.local.momolab.io:8443/mirror:
-                 sigstore: http://registry.local.momolab.io
+             registry.local.labmesh.org:8443/mirror:
+                 sigstore: http://registry.local.labmesh.org
 
 

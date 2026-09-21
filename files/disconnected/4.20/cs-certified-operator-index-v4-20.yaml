@@ -8,6 +8,6 @@ metadata:
   name: cs-certified-operator-index-v4-20
   namespace: openshift-marketplace
 spec:
-  image: quay.local.momolab.io:443/mirror/redhat/certified-operator-index:v4.20
+  image: quay.local.labmesh.org:443/mirror/redhat/certified-operator-index:v4.20
   sourceType: grpc
 status: {}

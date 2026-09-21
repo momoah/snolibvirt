@@ -59,4 +59,4 @@ storage:
     contents:
       inline: |
         default-docker:
-          lookaside: http://www.local.momolab.io
+          lookaside: http://www.local.labmesh.org

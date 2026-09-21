@@ -15,7 +15,7 @@ set -o pipefail
 
 CACHE=/data/oc-mirror/cache
 AUTH=/data/oc-mirror/run_containers_0_auth.json
-DEST=docker://quay.local.momolab.io:443/mirror
+DEST=docker://quay.local.labmesh.org:443/mirror
 LOGDIR=/data/oc-mirror/logs
 STAGE=~/files-disconnected-4.21
 datestamp=$(date +"%Y%m%d-%H-%M")

@@ -10,7 +10,7 @@ metadata:
 spec:
   imageTagMirrors:
   - mirrors:
-    - quay.local.momolab.io:443/mirror/openshift/release-images
+    - quay.local.labmesh.org:443/mirror/openshift/release-images
     source: quay.io/openshift-release-dev/ocp-release
 status: {}
 ---
@@ -25,16 +25,16 @@ metadata:
 spec:
   imageTagMirrors:
   - mirrors:
-    - quay.local.momolab.io:443/mirror/openshift4
+    - quay.local.labmesh.org:443/mirror/openshift4
     source: registry.redhat.io/openshift4
   - mirrors:
-    - quay.local.momolab.io:443/mirror/rhel9
+    - quay.local.labmesh.org:443/mirror/rhel9
     source: registry.redhat.io/rhel9
   - mirrors:
-    - quay.local.momolab.io:443/mirror
+    - quay.local.labmesh.org:443/mirror
     source: registry.redhat.io
   - mirrors:
-    - quay.local.momolab.io:443/mirror/mariadb-operator
+    - quay.local.labmesh.org:443/mirror/mariadb-operator
     source: ghcr.io/mariadb-operator
 status: {}
 ---
@@ -49,30 +49,30 @@ metadata:
 spec:
   imageTagMirrors:
   - mirrors:
-    - quay.local.momolab.io:443/mirror/ubi9
+    - quay.local.labmesh.org:443/mirror/ubi9
     source: registry.redhat.io/ubi9
   - mirrors:
-    - quay.local.momolab.io:443/mirror/jenkins
+    - quay.local.labmesh.org:443/mirror/jenkins
     source: docker.io/jenkins
   - mirrors:
-    - quay.local.momolab.io:443/mirror/rhel8
+    - quay.local.labmesh.org:443/mirror/rhel8
     source: registry.redhat.io/rhel8
   - mirrors:
-    - quay.local.momolab.io:443/mirror/ubi8
+    - quay.local.labmesh.org:443/mirror/ubi8
     source: registry.redhat.io/ubi8
   - mirrors:
-    - quay.local.momolab.io:443/mirror/rhel9
+    - quay.local.labmesh.org:443/mirror/rhel9
     source: registry.redhat.io/rhel9
   - mirrors:
-    - quay.local.momolab.io:443/mirror/modh
+    - quay.local.labmesh.org:443/mirror/modh
     source: quay.io/modh
   - mirrors:
-    - quay.local.momolab.io:443/mirror/openshift4
+    - quay.local.labmesh.org:443/mirror/openshift4
     source: registry.redhat.io/openshift4
   - mirrors:
-    - quay.local.momolab.io:443/mirror/container-native-virtualization
+    - quay.local.labmesh.org:443/mirror/container-native-virtualization
     source: registry.redhat.io/container-native-virtualization
   - mirrors:
-    - quay.local.momolab.io:443/mirror/odf4
+    - quay.local.labmesh.org:443/mirror/odf4
     source: registry.redhat.io/odf4
 status: {}

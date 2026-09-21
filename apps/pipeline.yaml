@@ -32,7 +32,7 @@ spec:
         - name: GIT_SCRIPT
           value: |
             set -euxo pipefail
-            git config --global http."https://gitlab.local.momolab.io".sslVerify false
+            git config --global http."https://gitlab.local.labmesh.org".sslVerify false
             cd $(workspaces.source.path)
             git init
             git remote add origin $(params.REPO_URL)

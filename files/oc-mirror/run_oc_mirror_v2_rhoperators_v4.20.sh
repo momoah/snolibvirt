@@ -22,7 +22,7 @@ time oc-mirror --v2 --image-timeout 20m0s --retry-times 15 --retry-delay 10s \
 -c v2_imageset-config_with_RHOperators_4.20.yml \
 --workspace file:///data/oc-mirror/workdir/ \
 --log-level info \
-docker://quay.local.momolab.io:443/mirror 2>&1 | tee /data/oc-mirror/logs/oc-mirror-v2-logs-$datestamp.txt
+docker://quay.local.labmesh.org:443/mirror 2>&1 | tee /data/oc-mirror/logs/oc-mirror-v2-logs-$datestamp.txt
 
 # This part of your script is fine
 sed -i 's/cs-redhat-operator-index-[^[:space:]]*/redhat-operators/g; s/cc-redhat-operator-index-[^[:space:]]*/redhat-operators/g' /data/oc-mirror/workdir/working-dir/cluster-resources/*.yaml

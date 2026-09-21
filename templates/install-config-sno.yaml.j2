@@ -31,13 +31,13 @@ additionalTrustBundle: |
 # This mirror can be found in:
 # /data/oc-mirror/workdir/working-dir/cluster-resources/itms-oc-mirror.yaml 
 # after running oc-mirror v2:
-# oc-mirror --v2 -c imageset-config-ocmirrorv2-v4.16.yaml  --workspace file:////data/oc-mirror/workdir/   docker://registry.local.momolab.io:8443/mirror
+# oc-mirror --v2 -c imageset-config-ocmirrorv2-v4.16.yaml  --workspace file:////data/oc-mirror/workdir/   docker://registry.local.labmesh.org:8443/mirror
 imageDigestSources:
   - mirrors:
-    - quay.local.momolab.io:443/mirror/openshift/release
+    - quay.local.labmesh.org:443/mirror/openshift/release
     source: quay.io/openshift-release-dev/ocp-v4.0-art-dev
   - mirrors:
-    - quay.local.momolab.io:443/mirror/openshift/release-images
+    - quay.local.labmesh.org:443/mirror/openshift/release-images
     source: quay.io/openshift-release-dev/ocp-release
 # Get from cluster-resources/idms-oc-mirror.yaml
 {% endif %}

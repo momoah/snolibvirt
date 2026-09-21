@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: stress-test-container
-        image: registry.local.momolab.io:8443/mirror/ubi8/ubi:latest  # Use a lightweight image like busybox for testing
+        image: registry.local.labmesh.org:8443/mirror/ubi8/ubi:latest  # Use a lightweight image like busybox for testing
         imagePullPolicy: Always
         command: ["sleep", "3600"]  # Keep the container running for 1 hour
       restartPolicy: Always

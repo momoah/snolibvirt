@@ -2,11 +2,11 @@ apiVersion: operators.coreos.com/v1alpha1
 kind: CatalogSource
 metadata:
   annotations:
-    createdAt: Thursday, 06-Aug-26 08:34:14 UTC
+    createdAt: Tuesday, 08-Sep-26 02:21:44 UTC
     createdBy: oc-mirror v2
     oc-mirror_version: 4.22.0-202606091155.p2.g41d68b1.assembly.stream.el9-41d68b1
   name: redhat-operators
   namespace: openshift-marketplace
 spec:
-  image: quay.local.momolab.io:443/mirror/redhat/redhat-operator-index:v4.21
+  image: quay.local.labmesh.org:443/mirror/redhat/redhat-operator-index:v4.21
   sourceType: grpc
