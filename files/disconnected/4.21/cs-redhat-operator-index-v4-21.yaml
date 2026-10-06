@@ -8,5 +8,5 @@ metadata:
   name: redhat-operators
   namespace: openshift-marketplace
 spec:
-  image: quay.local.labmesh.org:443/mirror/redhat/redhat-operator-index:v4.21
+  image: quay.local.momolab.io:443/mirror/redhat/redhat-operator-index:v4.21
   sourceType: grpc

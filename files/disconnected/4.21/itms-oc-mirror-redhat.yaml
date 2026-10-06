@@ -10,11 +10,11 @@ metadata:
 spec:
   imageTagMirrors:
   - mirrors:
-    - quay.local.labmesh.org:443/mirror/rhel9
+    - quay.local.momolab.io:443/mirror/rhel9
     source: registry.redhat.io/rhel9
   - mirrors:
-    - quay.local.labmesh.org:443/mirror
+    - quay.local.momolab.io:443/mirror
     source: registry.redhat.io
   - mirrors:
-    - quay.local.labmesh.org:443/mirror/openshift4
+    - quay.local.momolab.io:443/mirror/openshift4
     source: registry.redhat.io/openshift4
