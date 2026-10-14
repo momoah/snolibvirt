@@ -1,0 +1,91 @@
+---
+- name: Setup ArgoCD and SOPS/Age Keys for all SNO clusters
+  hosts: localhost
+  connection: local
+  gather_facts: no
+  vars_files:
+    - ../myvars/external_vars.yaml
+
+  tasks:
+    - name: Ensure age-keygen is installed locally
+      ansible.builtin.command: which age-keygen
+      register: age_check
+      changed_when: false
+      failed_when: age_check.rc != 0
+      
+    - name: Generate Age key for each cluster
+      ansible.builtin.shell:
+        cmd: age-keygen -o "{{ myworkdir }}/{{ item }}-sops-age.txt"
+      args:
+        creates: "{{ myworkdir }}/{{ item }}-sops-age.txt"
+      with_items: "{{ snos }}"
+
+    - name: Retrieve the Age public keys
+      ansible.builtin.shell:
+        cmd: grep "public key" "{{ myworkdir }}/{{ item }}-sops-age.txt" | awk '{print $4}'
+      register: age_public_keys
+      with_items: "{{ snos }}"
+      changed_when: false
+
+    - name: Display Age Public Keys (Save these for Gitlab later)
+      ansible.builtin.debug:
+        msg: "Cluster {{ item.item }} Public Key: {{ item.stdout }}"
+      loop: "{{ age_public_keys.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Install OpenShift GitOps Operator on each cluster
+      ansible.builtin.shell:
+        cmd: |
+          set -e -o pipefail
+          export KUBECONFIG="{{ myworkdir }}/{{ item }}/ocp/auth/kubeconfig"
+          
+          cat <<EOF | {{ myworkdir }}/oc apply -f -
+          apiVersion: operators.coreos.com/v1alpha1
+          kind: Subscription
+          metadata:
+            name: openshift-gitops-operator
+            namespace: openshift-operators
+          spec:
+            channel: latest 
+            installPlanApproval: Automatic
+            name: openshift-gitops-operator
+            source: redhat-operators
+            sourceNamespace: openshift-marketplace
+          EOF
+      with_items: "{{ snos }}"
+      register: gitops_install
+      changed_when: "'created' in gitops_install.stdout or 'configured' in gitops_install.stdout"
+
+    - name: Wait for openshift-gitops namespace to be created by the operator
+      ansible.builtin.shell:
+        cmd: |
+          set -e -o pipefail
+          export KUBECONFIG="{{ myworkdir }}/{{ item }}/ocp/auth/kubeconfig"
+          {{ myworkdir }}/oc get namespace openshift-gitops
+      with_items: "{{ snos }}"
+      register: ns_wait
+      until: ns_wait is not failed
+      retries: 30
+      delay: 10
+      changed_when: false
+
+    - name: Inject the Age private key into each cluster for ArgoCD to use
+      ansible.builtin.shell:
+        cmd: |
+          set -e -o pipefail
+          export KUBECONFIG="{{ myworkdir }}/{{ item }}/ocp/auth/kubeconfig"
+          
+          # Check if secret already exists so we don't error out on re-runs
+          if {{ myworkdir }}/oc get secret sops-age -n openshift-gitops &>/dev/null; then
+            echo "Secret already exists"
+            exit 0
+          fi
+          
+          # Create a Kubernetes Secret containing our private key file
+          {{ myworkdir }}/oc create secret generic sops-age \
+            -n openshift-gitops \
+            --from-file=keys.txt="{{ myworkdir }}/{{ item }}-sops-age.txt"
+      with_items: "{{ snos }}"
+      register: secret_create
+      changed_when: "'Secret already exists' not in secret_create.stdout"

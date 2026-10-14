@@ -1,0 +1,32 @@
+# Using your mirrored standard UBI image
+FROM quay.local.labmesh.org/mirror/ubi8/ubi:latest
+
+# Install standard utilities using dnf
+RUN dnf update -y && \
+    dnf install -y curl tar gzip shadow-utils git && \
+    dnf clean all
+
+# 1. Install SOPS binary
+RUN curl -L https://github.com/getsops/sops/releases/download/v3.8.1/sops-v3.8.1.linux.amd64 -o /usr/local/bin/sops && \
+    chmod +x /usr/local/bin/sops
+
+# 2. Install Kustomize binary
+RUN curl -s "https://raw.githubusercontent.com/kubernetes-sigs/kustomize/master/hack/install_kustomize.sh" | bash && \
+    mv kustomize /usr/local/bin/
+
+# 3. Install KSOPS
+RUN curl -L https://github.com/viaduct-ai/kustomize-sops/releases/download/v4.5.1/ksops_4.5.1_Linux_x86_64.tar.gz | tar xz -C /usr/local/bin/ ksops && \
+    chmod +x /usr/local/bin/ksops
+
+# Configure Kustomize plugin path
+ENV XDG_CONFIG_HOME=/home/argocd/.config
+RUN mkdir -p /home/argocd/.config/kustomize/plugin/viaduct.ai/v1/ksops && \
+    ln -s /usr/local/bin/ksops /home/argocd/.config/kustomize/plugin/viaduct.ai/v1/ksops/ksops
+
+# Setup permissions for ArgoCD user (UID 999)
+# We use -o (non-unique) just in case UID 999 is already taken by a system account like 'polkitd'
+RUN useradd -o -u 999 -d /home/argocd -m -s /sbin/nologin argocd && \
+    chown -R argocd /home/argocd
+
+USER argocd
+WORKDIR /home/argocd

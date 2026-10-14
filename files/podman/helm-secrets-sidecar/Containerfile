@@ -1,0 +1,28 @@
+# Using your mirrored standard UBI image
+FROM quay.local.labmesh.org/mirror/ubi8/ubi:latest
+
+# Install standard utilities required by Helm and SOPS
+RUN dnf update -y && \
+    dnf install -y curl bash git gnupg shadow-utils tar gzip jq && \
+    dnf clean all
+
+# 1. Install SOPS (v3.8.1)
+RUN curl -L https://github.com/getsops/sops/releases/download/v3.8.1/sops-v3.8.1.linux.amd64 -o /usr/local/bin/sops && \
+    chmod +x /usr/local/bin/sops
+
+# 2. Install Helm (v3)
+RUN curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 && \
+    chmod 700 get_helm.sh && \
+    ./get_helm.sh && \
+    rm get_helm.sh
+
+# 3. Install the Helm-Secrets plugin system-wide
+ENV HELM_PLUGINS=/usr/local/share/helm/plugins
+RUN helm plugin install https://github.com/jkroepke/helm-secrets --version v4.6.0
+
+# Setup permissions for ArgoCD user (UID 999)
+RUN useradd -o -u 999 -d /home/argocd -m -s /sbin/nologin argocd && \
+    chown -R argocd /home/argocd
+
+USER argocd
+WORKDIR /home/argocd
