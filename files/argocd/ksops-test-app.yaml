@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ksops-test-app
+  namespace: openshift-gitops
+spec:
+  project: default
+  source:
+    repoURL: 'https://gitlab.local.labmesh.org/gitops/general-apps.git'
+    targetRevision: main
+    path: apps/ksops-test
+    plugin:
+      name: ksops-v1.0
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

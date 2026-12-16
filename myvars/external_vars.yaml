@@ -31,6 +31,7 @@ ipsec_enabled: false
 # sudo cp ~/quay-certs.pem /etc/pki/ca-trust/source/anchors/
 # sudo update-ca-trust
 additional_trust_bundles: "{{ lookup('file','~/quay-certs.pem') }}"
+gitlab_token_file: "{{ lookup('file','~/gitopstoken') }}" # https://gitlab.local.labmesh.org/groups/gitops/-/settings/access_tokens
 catalogs:
   - redhat-operator-index
   - community-operator-index
@@ -53,6 +54,7 @@ snos:
 # Below can be used in combination with {{ snos }} and {{ snoclusters[item].cpus }}
 snoclusters:
   sno1:
+    description: "Hub / ACM Controller Cluster"
     ip: 192.168.1.231
     clusterNetwork: "11.128.0.0/14"
     hostPrefix: "23"
@@ -83,7 +85,11 @@ snoclusters:
     registry_size: 20Gi
     registry_sc: lvms-vg1
     registry_route: true
+    gitops_roles:
+      - acm
+      - general
   sno2:
+    description: "Edge Workload Cluster"
     ip: 192.168.1.232
     clusterNetwork: "12.128.0.0/14"
     hostPrefix: "23"
@@ -111,7 +117,11 @@ snoclusters:
     registry_size: 20Gi
     registry_sc: lvms-vg1
     registry_route: true
+    gitops_roles:
+      - general
+
   sno3:
+    description: "Unmanaged / Standalone Cluster"
     ip: 192.168.1.233
     clusterNetwork: "13.128.0.0/14"
     hostPrefix: "23"
@@ -139,5 +149,6 @@ snoclusters:
     ssl_key: "{{ lookup('file','~/apps.sno3.local.labmesh.org/key.pem') }}"
     ssl_cert: "{{ lookup('file','~/apps.sno3.local.labmesh.org/cert.pem') }}"
     ssl_chain: "{{ lookup('file','~/apps.sno3.local.labmesh.org/fullchain.pem') }}"
+    gitops_roles: []
 
 

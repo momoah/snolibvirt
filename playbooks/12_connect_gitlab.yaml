@@ -1,0 +1,51 @@
+---
+- name: Register GitLab Repositories in ArgoCD per Cluster Role
+  hosts: localhost
+  connection: local
+  gather_facts: no
+  vars_files:
+    - ../myvars/external_vars.yaml
+
+  vars:
+    gitlab_user: "gitlab"
+    gitlab_token: "{{ gitlab_token_file }}"
+
+    repo_definitions:
+      acm:
+        name: cluster-management
+        url: "https://gitlab.local.labmesh.org/gitops/acm-apps.git"
+        project: "default"
+      general:
+        name: general-apps
+        url: "https://gitlab.local.labmesh.org/gitops/general-apps.git"
+        project: "default"
+
+  tasks:
+    - name: Apply ArgoCD Repository Secrets to Target Clusters
+      ansible.builtin.shell:
+        cmd: |
+          set -e -o pipefail
+          export KUBECONFIG="{{ myworkdir }}/{{ item.0.key }}/ocp/auth/kubeconfig"
+
+          {{ myworkdir }}/oc apply -f - <<EOF
+          apiVersion: v1
+          kind: Secret
+          metadata:
+            name: repo-gitlab-{{ repo_definitions[item.1].name }}
+            namespace: openshift-gitops
+            labels:
+              argocd.argoproj.io/secret-type: repository
+          type: Opaque
+          stringData:
+            name: "{{ repo_definitions[item.1].name }}"
+            url: "{{ repo_definitions[item.1].url }}"
+            type: "git"
+            username: "{{ gitlab_user }}"
+            password: "{{ gitlab_token }}"
+            project: "{{ repo_definitions[item.1].project }}"
+            insecure: "true"
+          EOF
+      # Iterates cleanly over each cluster and its array of gitops_roles
+      loop: "{{ snoclusters | dict2items | subelements('value.gitops_roles', skip_missing=True) }}"
+      register: repo_secret_out
+      changed_when: "'created' in repo_secret_out.stdout or 'configured' in repo_secret_out.stdout"

@@ -1,0 +1,168 @@
+---
+- name: Configure ArgoCD Custom Management Plugins for SOPS
+  hosts: localhost
+  connection: local
+  gather_facts: no
+  vars_files:
+    - ../myvars/external_vars.yaml
+
+  tasks:
+    # ---------------------------------------------------------
+    # 1. Create the ConfigMaps for the Plugins
+    # ---------------------------------------------------------
+    - name: Create ConfigMap for KSOPS plugin configuration
+      ansible.builtin.shell:
+        cmd: |
+          set -e -o pipefail
+          export KUBECONFIG="{{ myworkdir }}/{{ item }}/ocp/auth/kubeconfig"
+          
+          cat <<EOF | {{ myworkdir }}/oc apply -f -
+          apiVersion: v1
+          kind: ConfigMap
+          metadata:
+            name: cmp-ksops-plugin
+            namespace: openshift-gitops
+          data:
+            plugin.yaml: |
+              apiVersion: argoproj.io/v1alpha1
+              kind: ConfigManagementPlugin
+              metadata:
+                name: ksops
+              spec:
+                version: v1.0
+                discover:
+                  fileName: "kustomization.yaml"
+                generate:
+                  command: ["sh", "-c"]
+                  # This enables the alpha Kustomize plugins feature required by KSOPS
+                  args: ["kustomize build --enable-alpha-plugins"]
+          EOF
+      with_items: "{{ snos }}"
+      register: ksops_cm
+      changed_when: "'created' in ksops_cm.stdout or 'configured' in ksops_cm.stdout"
+
+    - name: Create ConfigMap for Helm Secrets plugin configuration
+      ansible.builtin.shell:
+        cmd: |
+          set -e -o pipefail
+          export KUBECONFIG="{{ myworkdir }}/{{ item }}/ocp/auth/kubeconfig"
+          
+          cat <<EOF | {{ myworkdir }}/oc apply -f -
+          apiVersion: v1
+          kind: ConfigMap
+          metadata:
+            name: cmp-helm-secrets-plugin
+            namespace: openshift-gitops
+          data:
+            plugin.yaml: |
+              apiVersion: argoproj.io/v1alpha1
+              kind: ConfigManagementPlugin
+              metadata:
+                name: helm-secrets
+              spec:
+                version: v1.0
+                discover:
+                  fileName: "Chart.yaml"
+                init:
+                  command: ["sh", "-c"]
+                  args: ["helm dependency build"]
+                generate:
+                  command: ["sh", "-c"]
+                  # This calls the helm-secrets wrapper to decrypt on the fly
+                  args: ["helm secrets template \$ARGOCD_APP_NAME . --include-crds"]
+          EOF
+      with_items: "{{ snos }}"
+      register: helm_cm
+      changed_when: "'created' in helm_cm.stdout or 'configured' in helm_cm.stdout"
+    # ---------------------------------------------------------
+    # 2. Patch the ArgoCD Custom Resource
+    # ---------------------------------------------------------
+    - name: Patch ArgoCD to use the sidecars and SOPS keys
+      ansible.builtin.shell:
+        cmd: |
+          set -e -o pipefail
+          export KUBECONFIG="{{ myworkdir }}/{{ item }}/ocp/auth/kubeconfig"
+          
+          {{ myworkdir }}/oc patch argocd openshift-gitops -n openshift-gitops --type=merge --patch-file=/dev/stdin <<EOF
+          spec:
+            repo:
+              # Set Recreate rollout strategy so old pods terminate before new ones are spawned
+              deploymentStrategy:
+                type: Recreate
+              volumes:
+                - name: sops-age-keys
+                  secret:
+                    secretName: sops-age
+                - name: cmp-ksops-plugin
+                  configMap:
+                    name: cmp-ksops-plugin
+                    defaultMode: 0755
+                - name: cmp-helm-secrets-plugin
+                  configMap:
+                    name: cmp-helm-secrets-plugin
+                    defaultMode: 0755
+              sidecarContainers:
+                # First Sidecar: KSOPS
+                - name: cmp-ksops
+                  image: quay.local.labmesh.org:443/mirror/argocd-cmp-ksops:v3
+                  resources:
+                    limits:
+                      cpu: 500m
+                      memory: 512Mi
+                    requests:
+                      cpu: 50m
+                      memory: 128Mi
+                  command: ["/var/run/argocd/argocd-cmp-server"]
+                  env:
+                    - name: SOPS_AGE_KEY_FILE
+                      value: /tmp/age/keys.txt
+                  volumeMounts:
+                    - mountPath: /var/run/argocd
+                      name: var-files
+                    - mountPath: /home/argocd/cmp-server/plugins
+                      name: plugins
+                    - mountPath: /tmp/age
+                      name: sops-age-keys
+                    - mountPath: /home/argocd/cmp-server/config
+                      name: cmp-ksops-plugin
+    
+                # Second Sidecar: Helm Secrets
+                - name: cmp-helm-secrets
+                  image: quay.local.labmesh.org:443/mirror/argocd-cmp-helm-secrets:v3
+                  resources:
+                    limits:
+                      cpu: 500m
+                      memory: 512Mi
+                    requests:
+                      cpu: 50m
+                      memory: 128Mi
+                  command: ["/var/run/argocd/argocd-cmp-server"]
+                  env:
+                    - name: SOPS_AGE_KEY_FILE
+                      value: /tmp/age/keys.txt
+                  volumeMounts:
+                    - mountPath: /var/run/argocd
+                      name: var-files
+                    - mountPath: /home/argocd/cmp-server/plugins
+                      name: plugins
+                    - mountPath: /tmp/age
+                      name: sops-age-keys
+                    - mountPath: /home/argocd/cmp-server/config
+                      name: cmp-helm-secrets-plugin
+          EOF
+      with_items: "{{ snos }}"
+      register: argocd_patch
+      changed_when: "'patched' in argocd_patch.stdout"
+
+    # ---------------------------------------------------------
+    # 3. Grant Cluster Admin to ArgoCD Default user (for testing)
+    # ---------------------------------------------------------
+    - name: Grant cluster-admin permissions to the default ArgoCD service account
+      ansible.builtin.shell:
+        cmd: |
+          set -e -o pipefail
+          export KUBECONFIG="{{ myworkdir }}/{{ item }}/ocp/auth/kubeconfig"
+          {{ myworkdir }}/oc adm policy add-cluster-role-to-user cluster-admin system:serviceaccount:openshift-gitops:openshift-gitops-argocd-application-controller
+      with_items: "{{ snos }}"
+      register: rbac_patch
+      changed_when: false
