@@ -21,8 +21,8 @@ mac_prefix: "52:54:00:00:01"
 mysshuser: "core"
 mysshkey: "{{ lookup('file', '~/.ssh/id_rsa.pub') }}"
 # Referencing this variable (pullSecret) below causes issues because its contents are json and ansible replaces double quotes with single quotes, see https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_advanced_syntax.html#unsafe-or-raw-strings therefore using `to_json` filter when referencing
-mypullsecret: "{{ lookup('file', '~/pull-secret.json') }}" 
-mydiscopullsecret: "{{ lookup('file', '~/pull-secret-disco.json') }}" 
+mypullsecret: "{{ lookup('file', '~/pull-secret.json') | from_json }}" 
+mydiscopullsecret: "{{ lookup('file', '~/pull-secret-disco.json') | from_json }}" 
 kubeadmin_pass: "{{ lookup('file', '~/.kubeadminpass') }}"
 disconnected: true
 ipsec_enabled: false

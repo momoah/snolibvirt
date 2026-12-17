@@ -32,19 +32,15 @@
       retries: 10
       delay: 10
 
-    - name: Check for ImageTagMirrorSet
-      ansible.builtin.stat:
-        path: "{{ myworkdir }}/disconnected/itms-oc-mirror.yaml"
-      register: itms_file
-      when: disconnected
-
     - name: Apply ImageTagMirrorSet
       ansible.builtin.shell: |
         set -e -o pipefail
         export KUBECONFIG="{{ myworkdir }}/{{ item }}/ocp/auth/kubeconfig"
-        {{ myworkdir }}/oc apply -f {{ myworkdir }}/disconnected/itms-oc-mirror.yaml
+        for f in {{ myworkdir }}/disconnected/itms-oc-mirror*.yaml; do
+          {{ myworkdir }}/oc apply -f "$f"
+        done
       with_items: "{{ snos }}"
-      when: disconnected and itms_file.stat.exists
+      when: disconnected
       register: itms_apply
       until: itms_apply is not failed
       retries: 10

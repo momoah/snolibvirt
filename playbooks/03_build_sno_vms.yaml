@@ -35,7 +35,7 @@
         until: vm_creation is not failed
         become: true
 
-      - name: Wait for bootstrap-complete on {{ item }}
+      - name: Wait for bootstrap-complete
         ansible.builtin.shell: |
           {{ myworkdir }}/openshift-install --dir={{ myworkdir }}/{{ item }}/ocp \
             agent wait-for bootstrap-complete --log-level=info
@@ -47,7 +47,7 @@
         retries: 2
         delay: 30
 
-      - name: Wait for install-complete on {{ item }}
+      - name: Wait for install-complete
         ansible.builtin.shell: |
           {{ myworkdir }}/openshift-install --dir={{ myworkdir }}/{{ item }}/ocp \
             agent wait-for install-complete --log-level=info

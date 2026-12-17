@@ -123,8 +123,8 @@
         when: 
           - snoclusters[item].ssl_key is defined 
           - snoclusters[item].ssl_chain is defined
-          - ingress_cert.results[loop.index0] is defined
-          - ingress_cert.results[loop.index0] is changed
+          - ingress_cert.results[loop_index0] is defined
+          - ingress_cert.results[loop_index0] is changed
         register: rollout
         until: rollout is not failed
         retries: 5
